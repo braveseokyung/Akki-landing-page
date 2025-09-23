@@ -1,63 +1,68 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>아키(Akki) - 출시 알림 신청</title>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZG1SMT1VMB"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);} 
-        gtag('js', new Date());
-        gtag('config', 'G-ZG1SMT1VMB');
-    </script>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Noto Sans KR', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; height: 100vh; display: flex; align-items: center; justify-content: center; }
-        .card { background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); border-radius: 20px; padding: 2rem; width: min(520px, 92vw); text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
-        h1 { font-size: 1.8rem; margin-bottom: 0.75rem; }
-        p { opacity: 0.9; margin-bottom: 1.25rem; }
-        .btn { display: inline-block; margin-top: 0.5rem; padding: 0.9rem 1.4rem; border-radius: 999px; text-decoration: none; font-weight: 700; color: #111; background: linear-gradient(45deg, #ff6b6b, #ffd93d); box-shadow: 0 8px 22px rgba(255, 107, 107, 0.4); }
-        .muted { display: block; margin-top: 1rem; font-size: 0.9rem; opacity: 0.8; }
-    </style>
-    <script>
-        // 간단한 페이지뷰 트래킹 (waitlist)
-        function trackWaitlistView() {
-            try {
-                if (typeof window.gtag === 'function') {
-                    window.gtag('event', 'page_view', { page_title: 'waitlist' });
-                } else if (typeof window.ga === 'function') {
-                    window.ga('send', 'pageview', 'waitlist');
-                } else {
-                    console.log('[Analytics]', { type: 'page_view', name: 'waitlist', ts: Date.now() });
-                }
-            } catch (e) { console.warn(e); }
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>아키(Akki) - 출시 알림 신청</title>
 
-        // 폼으로 리다이렉트
-        function redirectToForm() {
-            const url = 'https://docs.google.com/forms/d/e/1FAIpQLSc4jMyMRsaF_w4gFMH5SHZ3FqRwCia4qmRVXZghJ-Jj2ou-kA/viewform?usp=sharing&ouid=100435460696793947111';
-            window.location.replace(url);
-        }
+  <!-- GA4 -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZG1SMT1VMB"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){ dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-ZG1SMT1VMB', { send_page_view: false });
+  </script>
 
-        window.addEventListener('load', function() {
-            trackWaitlistView();
-            // 800ms 후 자동 이동
-            setTimeout(redirectToForm, 800);
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'Noto Sans KR',sans-serif;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:#fff;height:100vh;display:flex;align-items:center;justify-content:center;}
+    .card{background:rgba(255,255,255,0.1);backdrop-filter:blur(10px);border-radius:20px;padding:2rem;width:min(520px,92vw);text-align:center;box-shadow:0 20px 40px rgba(0,0,0,0.2);}
+    h1{font-size:1.8rem;margin-bottom:.75rem;}
+    p{opacity:.9;margin-bottom:1.25rem;}
+    .btn{display:inline-block;margin-top:.5rem;padding:.9rem 1.4rem;border-radius:999px;text-decoration:none;font-weight:700;color:#111;background:linear-gradient(45deg,#ff6b6b,#ffd93d);box-shadow:0 8px 22px rgba(255,107,107,.4);}
+    .muted{display:block;margin-top:1rem;font-size:.9rem;opacity:.8;}
+  </style>
+
+  <script>
+    // waitlist 진입 시: 커스텀 이벤트 + page_view(waitlist)
+    function sendWaitlistHits() {
+      const loc = window.location.href;
+      const path = window.location.pathname + window.location.search;
+
+      if (typeof window.gtag === 'function') {
+        gtag('event', 'waitlist_view', {}); // 퍼널용 커스텀 이벤트
+        gtag('event', 'page_view', {        // 제목 기반 페이지뷰
+          page_title: 'waitlist',
+          page_location: loc,
+          page_path: path
         });
-    </script>
-    <!-- 참고: 사용자가 제공한 링크 -->
-    <!-- https://www.google.com/url?sa=E&q=https%3A%2F%2Fdocs.google.com%2Fforms%2Fd%2Fe%2F1FAIpQLSc4jMyMRsaF_w4gFMH5SHZ3FqRwCia4qmRVXZghJ-Jj2ou-kA%2Fviewform%3Fusp%3Dsharing%26ouid%3D100435460696793947111 -->
+      } else {
+        console.log('[Analytics] waitlist_view + page_view(waitlist)');
+      }
+    }
+
+    function redirectToForm() {
+      const url = 'https://docs.google.com/forms/d/e/1FAIpQLSc4jMyMRsaF_w4gFMH5SHZ3FqRwCia4qmRVXZghJ-Jj2ou-kA/viewform?usp=sharing&ouid=100435460696793947111';
+      window.location.replace(url);
+    }
+
+    window.addEventListener('load', function() {
+      sendWaitlistHits();
+      setTimeout(redirectToForm, 800); // 전송 여유 뒤 이동
+    });
+  </script>
 </head>
+
 <body>
-    <div class="card">
-        <h1>곧 이동합니다!</h1>
-        <p>아키 출시 알림 신청 페이지로 이동 중이에요.</p>
-        <a class="btn" href="https://docs.google.com/forms/d/e/1FAIpQLSc4jMyMRsaF_w4gFMH5SHZ3FqRwCia4qmRVXZghJ-Jj2ou-kA/viewform?usp=sharing&ouid=100435460696793947111">바로 이동하기</a>
-        <span class="muted">자동으로 이동하지 않으면 버튼을 눌러주세요.</span>
-    </div>
+  <div class="card">
+    <h1>곧 이동합니다!</h1>
+    <p>아키 출시 알림 신청 페이지로 이동 중이에요.</p>
+    <a class="btn" href="https://docs.google.com/forms/d/e/1FAIpQLSc4jMyMRsaF_w4gFMH5SHZ3FqRwCia4qmRVXZghJ-Jj2ou-kA/viewform?usp=sharing&ouid=100435460696793947111">
+      바로 이동하기
+    </a>
+    <span class="muted">자동으로 이동하지 않으면 버튼을 눌러주세요.</span>
+  </div>
 </body>
 </html>
-
