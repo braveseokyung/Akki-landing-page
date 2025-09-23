@@ -223,38 +223,49 @@
   }
   
   // === CTA → cta_click ===
-  function initCtaTracking() {
-    // 1) 직접 바인딩: 현재 DOM의 CTA에 바로
-    const ctas = document.querySelectorAll('[data-track="cta"]');
-    ctas.forEach((cta) => {
-      cta.addEventListener('click', (e) => {
+    function initCtaTracking() {
+        // 최근 전송 키/시간으로 중복 방지
+        let last = { key: '', ts: 0 };
+    
+        document.addEventListener('click', (e) => {
+        const cta = e.target.closest?.('[data-track="cta"]');
+        if (!cta) return;
+    
+        // 기본 값
         const label = cta.getAttribute('data-cta') || 'unknown_cta';
         const location = cta.getAttribute('data-location') || 'default';
-        console.log('[cta:direct] click', { label, location }); // DEBUG
-        sendCtaClick(label, location);
-      });
-    });
-  
-    // 2) 위임 바인딩: 동적으로 추가되는 CTA까지
-    document.addEventListener('click', (e) => {
-      const cta = e.target.closest?.('[data-track="cta"]');
-      if (!cta) return;
-      const label = cta.getAttribute('data-cta') || 'unknown_cta';
-      const location = cta.getAttribute('data-location') || 'default';
-      console.log('[cta:delegated] click', { label, location }); // DEBUG
-      sendCtaClick(label, location);
-    });
-  }
-  
-  function sendCtaClick(label, location) {
-    if (typeof window.gtag === 'function') {
-      gtag('event', 'cta_click', { cta_label: label, cta_location: location });
-    } else if (typeof window.ga === 'function') {
-      window.ga('send', 'event', 'cta', 'cta_click', `${label}:${location}`);
-    } else {
-      console.log('[Analytics] cta_click', { cta_label: label, cta_location: location });
+    
+        // 1) 같은 요소(혹은 같은 라벨/위치)로 800ms 이내 중복 클릭 방지
+        const key = `${label}|${location}`;
+        const now = Date.now();
+        if (last.key === key && now - last.ts < 800) {
+            // console.debug('[cta] deduped', key);
+            return;
+        }
+        last = { key, ts: now };
+    
+        // 2) 동일 버블링으로 두 번 들어오는 것 방지 (요소 플래그)
+        if (cta.dataset.ctaTracked === '1') return;
+        cta.dataset.ctaTracked = '1';
+        setTimeout(() => { delete cta.dataset.ctaTracked; }, 1200);
+    
+        // 전송 (Debug 로그 포함)
+        // console.log('[cta] send', { label, location });
+        if (typeof window.gtag === 'function') {
+            gtag('event', 'cta_click', {
+            cta_label: label,
+            cta_location: location,
+            // 전환 직후 이동해도 유실 줄이기
+            transport_type: 'beacon'
+            });
+        } else if (typeof window.ga === 'function') {
+            window.ga('send', 'event', 'cta', 'cta_click', `${label}:${location}`);
+        } else {
+            console.log('[Analytics] cta_click', { cta_label: label, cta_location: location });
+        }
+        }, { capture: true }); // 캡처 단계에서 한 번만 처리
     }
-  }
+  
   
   // --- 디바운스 ---
   function debounce(fn, wait) {
