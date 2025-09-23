@@ -1,13 +1,24 @@
-// DOM 준비
-document.addEventListener('DOMContentLoaded', function() {
-    initAnalytics();
-    initScrollAnimations();
-    initSmoothScroll();
-    initHeaderScrollEffect();
-    initFloatingNotes();
-    initMobileMenu();
-    initCtaTracking(); // CTA 트래킹
-  });
+// ==== 부트 래퍼: DOM 상태와 무관하게 항상 초기화(NEW) ====
+(function boot() {
+    const start = () => {
+      console.log('[boot] init running'); // DEBUG
+      initAnalytics();
+      initScrollAnimations();
+      initSmoothScroll();
+      initHeaderScrollEffect();
+      initFloatingNotes();
+      initMobileMenu();
+      initCtaTracking(); // CTA 트래킹
+      initPhoneMockup();
+      initScrollProgress();
+    };
+  
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', start);
+    } else {
+      start();
+    }
+  })();
   
   // --- 스크롤 애니메이션 ---
   function initScrollAnimations() {
@@ -29,7 +40,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const targetId = link.getAttribute('href');
         const targetSection = document.querySelector(targetId);
         if (!targetSection) return;
-        const headerHeight = document.querySelector('.header').offsetHeight;
+        const headerHeight = document.querySelector('.header')?.offsetHeight || 0;
         const targetPosition = targetSection.offsetTop - headerHeight;
         window.scrollTo({ top: targetPosition, behavior: 'smooth' });
       });
@@ -39,6 +50,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // --- 헤더 스크롤 효과 ---
   function initHeaderScrollEffect() {
     const header = document.querySelector('.header');
+    if (!header) return;
     window.addEventListener('scroll', () => {
       const y = window.scrollY;
       if (y > 100) {
@@ -72,10 +84,9 @@ document.addEventListener('DOMContentLoaded', function() {
   
   // --- 버튼 Ripple ---
   document.addEventListener('click', function(e) {
-    if (e.target.classList.contains('btn') || e.target.closest('.btn')) {
-      const btn = e.target.classList.contains('btn') ? e.target : e.target.closest('.btn');
-      createRippleEffect(btn, e);
-    }
+    const btn = e.target.classList?.contains('btn') ? e.target : e.target.closest?.('.btn');
+    if (!btn) return;
+    createRippleEffect(btn, e);
   });
   
   function createRippleEffect(button, event) {
@@ -143,7 +154,6 @@ document.addEventListener('DOMContentLoaded', function() {
       setTimeout(() => (phoneScreen.style.transform = 'scale(1)'), 200);
     }
   }
-  initPhoneMockup();
   
   // --- 스크롤 진행률 ---
   function initScrollProgress() {
@@ -160,7 +170,6 @@ document.addEventListener('DOMContentLoaded', function() {
       bar.style.width = (t / h) * 100 + '%';
     });
   }
-  initScrollProgress();
   
   // --- Hero 애니메이션 + 첫 page_view ---
   window.addEventListener('load', function() {
@@ -183,12 +192,13 @@ document.addEventListener('DOMContentLoaded', function() {
     window.__AKKI_ANALYTICS__ = { hasGA };
   }
   
+  // page_view 수동 전송
   function trackPageView(name) {
     const title = name || document.title;
     const loc = window.location.href;
     const path = window.location.pathname + window.location.search;
   
-    if (window.__AKKI_ANALYTICS__ && window.__AKKI_ANALYTICS__.hasGA && typeof window.gtag === 'function') {
+    if (window.__AKKI_ANALYTICS__?.hasGA && typeof window.gtag === 'function') {
       gtag('event', 'page_view', {
         page_title: title,
         page_location: loc,
@@ -203,7 +213,7 @@ document.addEventListener('DOMContentLoaded', function() {
   
   // 범용 이벤트(보조)
   function trackEvent(name, params = {}) {
-    if (window.__AKKI_ANALYTICS__ && window.__AKKI_ANALYTICS__.hasGA && typeof window.gtag === 'function') {
+    if (window.__AKKI_ANALYTICS__?.hasGA && typeof window.gtag === 'function') {
       gtag('event', name, params);
     } else if (typeof window.ga === 'function') {
       window.ga('send', 'event', 'custom', name, JSON.stringify(params));
@@ -212,23 +222,38 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   }
   
-  // CTA → cta_click
+  // === CTA → cta_click ===
   function initCtaTracking() {
-    document.addEventListener('click', function(e) {
-      const cta = e.target.closest('[data-track="cta"]');
-      if (!cta) return;
+    // 1) 직접 바인딩: 현재 DOM의 CTA에 바로
+    const ctas = document.querySelectorAll('[data-track="cta"]');
+    ctas.forEach((cta) => {
+      cta.addEventListener('click', (e) => {
+        const label = cta.getAttribute('data-cta') || 'unknown_cta';
+        const location = cta.getAttribute('data-location') || 'default';
+        console.log('[cta:direct] click', { label, location }); // DEBUG
+        sendCtaClick(label, location);
+      });
+    });
   
+    // 2) 위임 바인딩: 동적으로 추가되는 CTA까지
+    document.addEventListener('click', (e) => {
+      const cta = e.target.closest?.('[data-track="cta"]');
+      if (!cta) return;
       const label = cta.getAttribute('data-cta') || 'unknown_cta';
       const location = cta.getAttribute('data-location') || 'default';
-  
-      if (typeof window.gtag === 'function') {
-        gtag('event', 'cta_click', { cta_label: label, cta_location: location });
-      } else if (typeof window.ga === 'function') {
-        window.ga('send', 'event', 'cta', 'cta_click', `${label}:${location}`);
-      } else {
-        console.log('[Analytics] cta_click', { cta_label: label, cta_location: location });
-      }
+      console.log('[cta:delegated] click', { label, location }); // DEBUG
+      sendCtaClick(label, location);
     });
+  }
+  
+  function sendCtaClick(label, location) {
+    if (typeof window.gtag === 'function') {
+      gtag('event', 'cta_click', { cta_label: label, cta_location: location });
+    } else if (typeof window.ga === 'function') {
+      window.ga('send', 'event', 'cta', 'cta_click', `${label}:${location}`);
+    } else {
+      console.log('[Analytics] cta_click', { cta_label: label, cta_location: location });
+    }
   }
   
   // --- 디바운스 ---
