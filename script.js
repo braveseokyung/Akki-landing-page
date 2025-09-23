@@ -1,5 +1,7 @@
 // DOM이 로드되면 실행
 document.addEventListener('DOMContentLoaded', function() {
+    // 분석/트래킹 초기화
+    initAnalytics();
     // 스크롤 애니메이션
     initScrollAnimations();
     
@@ -14,6 +16,9 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // 모바일 메뉴 (필요시)
     initMobileMenu();
+    
+    // CTA 클릭 트래킹
+    initCtaTracking();
 });
 
 // 스크롤 애니메이션 초기화
@@ -282,7 +287,48 @@ window.addEventListener('load', function() {
             heroTitle.style.transform = 'translateY(0)';
         }, 300);
     }
+    // 첫 화면 페이지뷰 트래킹
+    trackPageView('landing');
 });
+
+// 간단한 분석 유틸리티
+function initAnalytics() {
+    // GA가 존재하면 사용하고, 없으면 console로 폴백
+    const hasGA = typeof window.gtag === 'function' || typeof window.ga === 'function';
+    window.__AKKI_ANALYTICS__ = { hasGA };
+    // UTM 등 추후 확장 가능
+}
+
+function trackPageView(name) {
+    const payload = { type: 'page_view', name, ts: Date.now() };
+    if (window.__AKKI_ANALYTICS__ && window.__AKKI_ANALYTICS__.hasGA && typeof window.gtag === 'function') {
+        window.gtag('event', 'page_view', { page_title: name });
+    } else if (typeof window.ga === 'function') {
+        window.ga('send', 'pageview', name);
+    } else {
+        console.log('[Analytics]', payload);
+    }
+}
+
+function trackEvent(category, action, label) {
+    const payload = { type: 'event', category, action, label, ts: Date.now() };
+    if (window.__AKKI_ANALYTICS__ && window.__AKKI_ANALYTICS__.hasGA && typeof window.gtag === 'function') {
+        window.gtag('event', action, { event_category: category, event_label: label });
+    } else if (typeof window.ga === 'function') {
+        window.ga('send', 'event', category, action, label);
+    } else {
+        console.log('[Analytics]', payload);
+    }
+}
+
+function initCtaTracking() {
+    document.addEventListener('click', function(e) {
+        const cta = e.target.closest('[data-track="cta"]');
+        if (!cta) return;
+        const label = cta.getAttribute('data-cta') || 'unknown_cta';
+        trackEvent('cta', 'click', label);
+    });
+}
 
 // 성능 최적화를 위한 디바운스 함수
 function debounce(func, wait) {

@@ -4,6 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>아키(Akki) - 악기 연습 기록 앱</title>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZG1SMT1VMB"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);} 
+        gtag('js', new Date());
+        gtag('config', 'G-ZG1SMT1VMB');
+    </script>
     <link rel="stylesheet" href="styles.css">
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
@@ -38,7 +46,7 @@
                     가장 편리한 악기 연습 도우미
                 </p>
                 <div class="hero-buttons">
-                    <a href="#contact" class="btn btn-primary">
+                    <a href="#contact" class="btn btn-primary" data-track="cta" data-cta="waitlist">
                         <i class="fas fa-bell"></i>
                         출시 알림 받기
                     </a>
@@ -146,9 +154,8 @@
                     출시되면 바로 알려드릴게요!
                 </p>
                 <div class="contact-form">
-                    <a href="https://docs.google.com/forms/d/e/1FAIpQLSc4jMyMRsaF_w4gFMH5SHZ3FqRwCia4qmRVXZghJ-Jj2ou-kA/viewform?usp=sharing&ouid=100435460696793947111" 
-                       target="_blank" 
-                       class="btn btn-primary btn-large">
+                    <a href="waitlist.html" 
+                       class="btn btn-primary btn-large" data-track="cta" data-cta="waitlist">
                         <i class="fas fa-paper-plane"></i>
                         출시 알림 신청하기
                     </a>
